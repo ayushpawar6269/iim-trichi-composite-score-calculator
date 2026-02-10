@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>IIM Tiruchirappalli – PGPM 2026–28 Score Calculator</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f7fa;
+      padding: 40px;
+    }
+    .container {
+      max-width: 760px;
+      margin: auto;
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    h1, h2 { text-align: center; }
+    h2 { font-weight: normal; color: #444; margin-top: 0; }
+    hr { margin: 20px 0; }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin-top: 15px;
+    }
+    input, select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 6px;
+    }
+    .inline-options {
+      display: flex;
+      gap: 20px;
+      margin-top: 6px;
+    }
+
+    button {
+      margin-top: 25px;
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      background: #1f4fd8;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .result {
+      margin-top: 25px;
+      padding: 15px;
+      border-radius: 5px;
+    }
+    .success {
+      background: #e6fffa;
+      border: 1px solid #2ecc71;
+    }
+    .error {
+      background: #ffe6e6;
+      border: 1px solid #e74c3c;
+    }
+
+    .status {
+      font-size: 18px;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: center;
+    }
+    th { background: #f0f3f8; }
+
+    .disclaimer {
+      font-size: 12px;
+      color: #666;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+
+<body>
+<div class="container">
+  <h1>IIM Tiruchirappalli</h1>
+  <h2>PGPM 2026–28 Composite Score Calculator</h2>
+  <hr>
+
+  <label>Category</label>
+  <select id="category">
+    <option>General</option>
+    <option>EWS</option>
+    <option>NC-OBC</option>
+    <option>SC</option>
+    <option>ST</option>
+  </select>
+
+  <label>CAT Percentile</label>
+  <input type="number" id="cat" min="0" max="100" step="0.01">
+
+  <label>Personal Interview Score (out of 20)</label>
+  <input type="number" id="pi" min="0" max="20" step="0.1">
+
+  <label>Did you score above the 20th percentile in the Personal Interview (PI)?</label>
+  <div class="inline-options">
+    <label><input type="radio" name="pi80" value="yes" checked> Yes</label>
+    <label><input type="radio" name="pi80" value="no"> No</label>
+  </div>
+
+  <label>Work Experience after graduation (months)</label>
+  <input type="number" id="workex" min="0" max="120">
+
+  <label>10th Percentage</label>
+  <input type="number" id="score10" min="0" max="100">
+
+  <label>12th Percentage</label>
+  <input type="number" id="score12" min="0" max="100">
+
+  <label>Graduation Percentage</label>
+  <input type="number" id="ug" min="0" max="100">
+
+  <label>Graduated in First Class?</label>
+  <div class="inline-options">
+    <label><input type="radio" name="firstClass" value="yes"> Yes</label>
+    <label><input type="radio" name="firstClass" value="no" checked> No</label>
+  </div>
+
+  <label>Gender</label>
+  <select id="gender">
+    <option>Male</option>
+    <option>Female</option>
+    <option>Other</option>
+  </select>
+
+  <button onclick="calculate()">Calculate Composite Score</button>
+  <div id="result"></div>
+</div>
+
+<script>
+const cutoffs = {
+  "General": 82.54,
+  "EWS": 75.81,
+  "NC-OBC": 76.06,
+  "SC": 70.43,
+  "ST": 63.01
+};
+
+function num(id) {
+  return Number(document.getElementById(id).value || 0);
+}
+
+function workExPoints(m) {
+  if (m <= 5) return 0;
+  if (m <= 11) return 2;
+  if (m <= 17) return 4;
+  if (m <= 23) return 7;
+  if (m <= 29) return 10;
+  if (m <= 35) return 7;
+  if (m <= 41) return 4;
+  if (m <= 47) return 2;
+  return 0;
+}
+
+function calculate() {
+  const resultDiv = document.getElementById("result");
+
+  if (document.querySelector('input[name="pi80"]:checked').value === "no") {
+    resultDiv.innerHTML = `
+      <div class="result error">
+        ❌ <strong>Not Eligible</strong><br><br>
+        Candidates falling in the <strong>bottom 20 percentile of PI scores</strong>
+        are disqualified as per IIM Tiruchirappalli policy.
+      </div>`;
+    return;
+  }
+
+  const catScore = (num("cat") / 100) * 52;
+  const piScore = (num("pi") / 20) * 20;
+  const workScore = (workExPoints(num("workex")) / 10) * 10;
+  const xScore = (num("score10") / 100) * 2;
+  const xiiScore = (num("score12") / 100) * 3;
+  const ugScore = (num("ug") / 100) * 5;
+  const firstClassScore =
+    document.querySelector('input[name="firstClass"]:checked').value === "yes" ? 2 : 0;
+  const genderScore =
+    document.getElementById("gender").value !== "Male" ? 6 : 0;
+
+  const total =
+    catScore + piScore + workScore + xScore + xiiScore +
+    ugScore + firstClassScore + genderScore;
+
+  const finalScore = Number(total.toFixed(2));
+  const cutoff = cutoffs[document.getElementById("category").value];
+
+  let status = "⏳ Waitlisted";
+  if (finalScore >= cutoff + 5) {
+    status = "✅ Strong chance of convert";
+  } else if (finalScore >= cutoff) {
+    status = "⚠️ Chance of convert";
+  }
+
+  resultDiv.innerHTML = `
+    <div class="result success">
+      <strong>Estimated Composite Score:</strong> ${finalScore}
+      <div class="status">${status}</div>
+
+      <table>
+        <tr><th>Component</th><th>Score</th><th>Max</th></tr>
+        <tr><td>CAT</td><td>${catScore.toFixed(2)}</td><td>52</td></tr>
+        <tr><td>PI</td><td>${piScore.toFixed(2)}</td><td>20</td></tr>
+        <tr><td>Work Experience</td><td>${workScore.toFixed(2)}</td><td>10</td></tr>
+        <tr><td>Class 10</td><td>${xScore.toFixed(2)}</td><td>2</td></tr>
+        <tr><td>Class 12</td><td>${xiiScore.toFixed(2)}</td><td>3</td></tr>
+        <tr><td>Graduation</td><td>${ugScore.toFixed(2)}</td><td>5</td></tr>
+        <tr><td>First Class Bonus</td><td>${firstClassScore}</td><td>2</td></tr>
+        <tr><td>Gender Diversity</td><td>${genderScore}</td><td>6</td></tr>
+        <tr><th>Total</th><th>${finalScore}</th><th>100</th></tr>
+      </table>
+
+      <div class="disclaimer">
+        This is only an <strong>estimated score calculator</strong>.
+        Final admission decisions are made solely by
+        <strong>IIM Tiruchirappalli</strong>.
+      </div>
+    </div>`;
+}
+</script>
+</body>
+</html>
